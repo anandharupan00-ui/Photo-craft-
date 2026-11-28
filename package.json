@@ -1,0 +1,16 @@
+{
+  "name": "photocraft",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PhotoCraft Android photo editor",
+  "scripts": {
+    "build": "node -e \"require('fs').mkdirSync('www-build',{recursive:true});require('fs').cpSync('www','www-build',{recursive:true})\""
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.1",
+    "@capacitor/core": "^6.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.1"
+  }
+}

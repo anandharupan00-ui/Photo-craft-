@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#101116">
+  <title>PhotoCraft</title>
+  <style>
+    :root{--bg:#101116;--panel:#191b23;--blue:#347cf5;--muted:#a5a8b3;--white:#f7f8fb}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--white);font-family:Arial, sans-serif}
+    header{padding:18px 18px 12px;display:flex;align-items:center;justify-content:space-between}
+    .brand{font-size:25px;font-weight:800;letter-spacing:-1px}.brand span{color:#6fa1ff}
+    .tag{font-size:11px;color:var(--muted);letter-spacing:2px;margin-top:4px}
+    .btn{border:0;border-radius:12px;background:var(--blue);color:white;padding:12px 15px;font-weight:700}
+    main{padding:8px 16px 28px;max-width:720px;margin:auto}
+    .welcome{font-size:22px;font-weight:700;margin:12px 0 5px}.sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+    .preview{background:#08090d;border:1px solid #2a2d38;border-radius:18px;min-height:260px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:10px}
+    canvas{max-width:100%;max-height:52vh;object-fit:contain;display:none}
+    .empty{text-align:center;color:var(--muted);padding:28px}.empty .symbol{font-size:42px;margin-bottom:10px}
+    .section-title{font-size:15px;font-weight:700;margin:20px 0 10px}
+    .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+    .tool{background:var(--panel);border:1px solid #292c36;border-radius:13px;padding:13px 4px;text-align:center;color:white;font-size:12px}
+    .tool b{display:block;font-size:21px;margin-bottom:7px;font-weight:500}
+    .controls{background:var(--panel);padding:14px;border-radius:15px;margin-top:12px;display:none}
+    label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+    input[type=range]{width:100%;accent-color:var(--blue)}
+    input[type=text]{width:100%;background:#101116;color:white;border:1px solid #343846;border-radius:9px;padding:12px}
+    .actions{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}.actions .btn{flex:1}
+    .secondary{background:#2a2d38}
+    .hint{font-size:11px;color:var(--muted);line-height:1.5;margin-top:15px}
+    @media(min-width:600px){.tools{grid-template-columns:repeat(6,1fr)}}
+  </style>
+</head>
+<body>
+<header>
+  <div><div class="brand">Photo<span>Craft</span></div><div class="tag">CREATE • EDIT • INSPIRE</div></div>
+  <button class="btn" id="openBtn">＋ Add Photo</button>
+  <input id="fileInput" type="file" accept="image/*" hidden>
+</header>
+<main>
+  <div class="welcome">Make every photo amazing.</div>
+  <div class="sub">Your creative studio, right in your pocket.</div>
+  <div class="preview">
+    <div class="empty" id="empty"><div class="symbol">▧</div><b>Start with a photo</b><br><small>Choose an image from your gallery</small></div>
+    <canvas id="canvas"></canvas>
+  </div>
+  <div class="section-title">Editing Tools</div>
+  <div class="tools">
+    <button class="tool" data-tool="crop"><b>▣</b>Crop</button>
+    <button class="tool" data-tool="rotate"><b>⟳</b>Rotate</button>
+    <button class="tool" data-tool="filters"><b>◐</b>Filters</button>
+    <button class="tool" data-tool="adjust"><b>☷</b>Adjust</button>
+    <button class="tool" data-tool="blur"><b>◌</b>Blur</button>
+    <button class="tool" data-tool="text"><b>T</b>Text</button>
+    <button class="tool" data-tool="sticker"><b>✦</b>Sticker</button>
+    <button class="tool" data-tool="reset"><b>↺</b>Reset</button>
+  </div>
+  <div class="controls" id="controls"></div>
+  <div class="actions">
+    <button class="btn secondary" id="resetBtn">Reset edits</button>
+    <button class="btn" id="saveBtn">↓ Save HD Photo</button>
+  </div>
+  <div class="hint">PhotoCraft v1.0 • Your photo is edited on this device. This starter version includes basic editing and export; cloud AI features such as automatic background removal and AI enhancement are not enabled yet.</div>
+</main>
+<script>
+(() => {
+ const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d'),input=document.getElementById('fileInput');
+ const empty=document.getElementById('empty'),controls=document.getElementById('controls');
+ let image=null,rotation=0,brightness=100,contrast=100,saturation=100,blur=0,filter='none',textValue='',sticker='✨',baseData=null;
+ const open=()=>input.click();
+ document.getElementById('openBtn').onclick=open;
+ input.onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);const img=new Image();img.onload=()=>{image=img;rotation=0;brightness=100;contrast=100;saturation=100;blur=0;filter='none';textValue='';sticker='✨';draw();empty.style.display='none';canvas.style.display='block';controls.style.display='none';URL.revokeObjectURL(url)};img.src=url};
+ function draw(){
+  if(!image)return;
+  const swap=Math.abs(rotation)%180===90;const w=swap?image.height:image.width,h=swap?image.width:image.height;
+  canvas.width=w;canvas.height=h;ctx.save();ctx.translate(w/2,h/2);ctx.rotate(rotation*Math.PI/180);
+  ctx.filter=`brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%) blur(${blur}px) ${filter}`;
+  ctx.drawImage(image,-image.width/2,-image.height/2);ctx.restore();ctx.filter='none';
+  if(textValue){ctx.save();ctx.fillStyle='white';ctx.strokeStyle='#111';ctx.lineWidth=Math.max(2,canvas.width/250);ctx.textAlign='center';ctx.font=`bold ${Math.max(28,canvas.width/14)}px Arial`;ctx.strokeText(textValue,canvas.width/2,canvas.height*.85);ctx.fillText(textValue,canvas.width/2,canvas.height*.85);ctx.restore()}
+  if(sticker && sticker!==''){ctx.save();ctx.textAlign='center';ctx.font=`${Math.max(35,canvas.width/10)}px Arial`;ctx.fillText(sticker,canvas.width*.85,canvas.height*.16);ctx.restore()}
+ }
+ function panel(html){controls.innerHTML=html;controls.style.display='block'}
+ document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{
+  if(!image){open();return} const t=b.dataset.tool;
+  if(t==='rotate'){rotation=(rotation+90)%360;draw();panel('<b>Rotate</b><p class="hint">Photo rotated 90°.</p>');return}
+  if(t==='reset'){reset();return}
+  if(t==='adjust')panel(`<b>Adjust</b><label>Brightness</label><input id="br" type="range" min="30" max="170" value="${brightness}"><label>Contrast</label><input id="co" type="range" min="30" max="170" value="${contrast}"><label>Saturation</label><input id="sa" type="range" min="0" max="200" value="${saturation}">`);
+  if(t==='blur')panel(`<b>Blur</b><label>Blur amount</label><input id="bl" type="range" min="0" max="12" step=".5" value="${blur}">`);
+  if(t==='filters')panel(`<b>Filters</b><div class="actions"><button class="btn secondary" data-filter="none">Original</button><button class="btn secondary" data-filter="grayscale(1)">B&W</button><button class="btn secondary" data-filter="sepia(1)">Vintage</button><button class="btn secondary" data-filter="hue-rotate(35deg)">Warm</button></div>`);
+  if(t==='text')panel(`<b>Add Text</b><label>Text on photo</label><input id="txt" type="text" placeholder="Type something..." value="${textValue.replace(/"/g,'&quot;')}"><button class="btn" id="applyText" style="margin-top:10px;width:100%">Apply Text</button>`);
+  if(t==='sticker')panel(`<b>Add Sticker</b><div class="actions">${['❤️','⭐','🔥','✨','😎','🌸'].map(s=>`<button class="btn secondary" data-sticker="${s}">${s}</button>`).join('')}</div><button class="btn secondary" id="clearSticker" style="margin-top:10px">Remove Sticker</button>`);
+  if(t==='crop')panel(`<b>Crop</b><p class="hint">Quick crop to a centered square.</p><button class="btn" id="squareCrop" style="width:100%">Apply Square Crop</button>`);
+  controls.querySelectorAll('input[type=range]').forEach(el=>el.oninput=()=>{if(el.id==='br')brightness=+el.value;if(el.id==='co')contrast=+el.value;if(el.id==='sa')saturation=+el.value;if(el.id==='bl')blur=+el.value;draw()});
+  controls.querySelectorAll('[data-filter]').forEach(el=>el.onclick=()=>{filter=el.dataset.filter;draw()});
+  controls.querySelectorAll('[data-sticker]').forEach(el=>el.onclick=()=>{sticker=el.dataset.sticker;draw()});
+  const apply=document.getElementById('applyText');if(apply)apply.onclick=()=>{textValue=document.getElementById('txt').value;draw()};
+  const clear=document.getElementById('clearSticker');if(clear)clear.onclick=()=>{sticker='';draw()};
+  const crop=document.getElementById('squareCrop');if(crop)crop.onclick=()=>{const side=Math.min(canvas.width,canvas.height),sx=(canvas.width-side)/2,sy=(canvas.height-side)/2;const temp=document.createElement('canvas');temp.width=side;temp.height=side;temp.getContext('2d').drawImage(canvas,sx,sy,side,side,0,0,side,side);const img=new Image();img.onload=()=>{image=img;rotation=0;brightness=100;contrast=100;saturation=100;blur=0;filter='none';textValue='';sticker='';draw()};img.src=temp.toDataURL()};
+ });
+ function reset(){if(!image)return;rotation=0;brightness=100;contrast=100;saturation=100;blur=0;filter='none';textValue='';sticker='';draw();controls.style.display='none'}
+ document.getElementById('resetBtn').onclick=reset;
+ document.getElementById('saveBtn').onclick=()=>{if(!image){open();return}const a=document.createElement('a');a.download='PhotoCraft-Edited.png';a.href=canvas.toDataURL('image/png');a.click()};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "appId": "com.photocraft.editor",
+  "appName": "PhotoCraft",
+  "webDir": "www-build",
+  "bundledWebRuntime": false
+}
